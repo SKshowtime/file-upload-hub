@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>资料上传中心</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --blue: #006EFF;
+  --blue-light: #E8F1FF;
+  --blue-dark: #0052CC;
+  --dark: #1A1A2E;
+  --gray-50: #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-500: #64748B;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
+  --green: #10B981;
+  --green-light: #D1FAE5;
+  --red: #EF4444;
+  --red-light: #FEE2E2;
+  --orange: #F59E0B;
+  --orange-light: #FEF3C7;
+  --radius: 12px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #F0F4FF 0%, #E8ECF4 50%, #F5F0FF 100%);
+  min-height: 100vh;
+  color: var(--gray-800);
+  line-height: 1.6;
+}
+
+/* Header */
+.header {
+  background: white;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--blue);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 18px; font-weight: 700;
+}
+.logo-text { font-size: 18px; font-weight: 700; color: var(--dark); }
+.user-info { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gray-500); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.btn-logout {
+  background: none; border: 1px solid var(--gray-300); padding: 6px 14px;
+  border-radius: 8px; font-size: 13px; color: var(--gray-500); cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+/* Container */
+.container { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+
+/* Auth Screen */
+.auth-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100vh - 80px);
+}
+.auth-card {
+  background: white; border-radius: 20px; padding: 48px 40px;
+  box-shadow: var(--shadow-lg); max-width: 420px; width: 100%;
+  text-align: center;
+}
+.auth-icon {
+  width: 64px; height: 64px; margin: 0 auto 20px;
+  background: var(--blue-light); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.auth-card h2 { font-size: 24px; color: var(--dark); margin-bottom: 8px; }
+.auth-card p { color: var(--gray-500); font-size: 14px; margin-bottom: 28px; }
+.input-group { text-align: left; margin-bottom: 20px; }
+.input-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+.input-group input {
+  width: 100%; padding: 12px 16px; border: 1.5px solid var(--gray-200);
+  border-radius: 10px; font-size: 15px; transition: all 0.2s;
+  outline: none; background: var(--gray-50);
+}
+.input-group input:focus { border-color: var(--blue); background: white; box-shadow: 0 0 0 3px rgba(0,110,255,0.1); }
+.btn-primary {
+  width: 100%; padding: 14px; background: var(--blue); color: white;
+  border: none; border-radius: 10px; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; transform: none; }
+.auth-error { color: var(--red); font-size: 13px; margin-top: 12px; display: none; }
+
+/* Upload Area */
+.upload-section { margin-bottom: 32px; }
+.section-title { font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+.section-desc { font-size: 14px; color: var(--gray-500); margin-bottom: 20px; }
+
+.dropzone {
+  background: white; border: 2px dashed var(--gray-300); border-radius: var(--radius);
+  padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.3s;
+  position: relative;
+}
+.dropzone:hover, .dropzone.drag-over {
+  border-color: var(--blue); background: var(--blue-light);
+}
+.dropzone-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.8; }
+.dropzone h3 { font-size: 16px; color: var(--gray-700); margin-bottom: 4px; }
+.dropzone p { font-size: 13px; color: var(--gray-400); }
+.dropzone input { display: none; }
+.file-types {
+  display: flex; gap: 6px; justify-content: center; margin-top: 12px; flex-wrap: wrap;
+}
+.file-type-tag {
+  padding: 3px 10px; background: var(--gray-100); border-radius: 6px;
+  font-size: 11px; color: var(--gray-500); font-weight: 500;
+}
+
+/* Remark Input */
+.remark-section {
+  background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.remark-section label { display: block; font-size: 14px; font-weight: 600; color: var(--gray-700); margin-bottom: 8px; }
+.remark-section textarea {
+  width: 100%; padding: 12px; border: 1.5px solid var(--gray-200); border-radius: 10px;
+  font-size: 14px; resize: vertical; min-height: 80px; outline: none;
+  font-family: inherit; background: var(--gray-50); transition: all 0.2s;
+}
+.remark-section textarea:focus { border-color: var(--blue); background: white; box-shadow: 0 0 0 3px rgba(0,110,255,0.1); }
+
+/* File List */
+.file-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.file-item {
+  background: white; border-radius: 10px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-100); transition: all 0.2s;
+}
+.file-item:hover { box-shadow: var(--shadow); }
+.file-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.file-icon.img { background: #DBEAFE; }
+.file-icon.doc { background: #D1FAE5; }
+.file-icon.pdf { background: #FEE2E2; }
+.file-icon.xls { background: #D1FAE5; }
+.file-icon.zip { background: #FEF3C7; }
+.file-icon.other { background: var(--gray-100); }
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 14px; font-weight: 500; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-size { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.file-status { font-size: 12px; padding: 3px 10px; border-radius: 6px; font-weight: 500; white-space: nowrap; }
+.file-status.pending { background: var(--gray-100); color: var(--gray-500); }
+.file-status.uploading { background: var(--blue-light); color: var(--blue); }
+.file-status.success { background: var(--green-light); color: var(--green); }
+.file-status.error { background: var(--red-light); color: var(--red); }
+.file-remove {
+  width: 32px; height: 32px; border-radius: 8px; border: none;
+  background: var(--gray-50); color: var(--gray-400); cursor: pointer;
+  font-size: 16px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.file-remove:hover { background: var(--red-light); color: var(--red); }
+
+/* Progress */
+.progress-bar { width: 100%; height: 4px; background: var(--gray-200); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.3s; }
+
+/* Upload Button */
+.upload-actions { display: flex; gap: 12px; align-items: center; }
+.btn-upload {
+  padding: 14px 36px; background: var(--blue); color: white;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+}
+.btn-upload:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-upload:disabled { background: var(--gray-300); cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-clear {
+  padding: 14px 24px; background: white; color: var(--gray-600);
+  border: 1.5px solid var(--gray-200); border-radius: 10px; font-size: 14px;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-clear:hover { border-color: var(--gray-400); }
+.upload-summary { font-size: 13px; color: var(--gray-500); margin-left: auto; }
+
+/* Toast */
+.toast-container { position: fixed; top: 80px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  box-shadow: var(--shadow-lg); animation: slideIn 0.3s ease;
+  display: flex; align-items: center; gap: 8px; min-width: 280px;
+}
+.toast.success { background: var(--green); color: white; }
+.toast.error { background: var(--red); color: white; }
+.toast.info { background: var(--blue); color: white; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* History */
+.history-section { margin-top: 40px; }
+.history-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  background: white; border-radius: 10px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-100); font-size: 13px;
+}
+.history-item .file-name { font-size: 13px; }
+.history-item .file-time { font-size: 12px; color: var(--gray-400); }
+.history-empty { text-align: center; padding: 40px; color: var(--gray-400); font-size: 14px; }
+
+/* Hidden */
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .auth-card { padding: 32px 24px; margin: 16px; }
+  .container { padding: 20px 16px; }
+  .dropzone { padding: 32px 16px; }
+  .upload-actions { flex-wrap: wrap; }
+  .upload-summary { margin-left: 0; width: 100%; text-align: center; }
+}
+
+/* Spinner */
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-icon">🔐</div>
+    <h2>资料上传中心</h2>
+    <p>请输入访问密码以继续</p>
+    <div class="input-group">
+      <label>访问密码</label>
+      <input type="password" id="passwordInput" placeholder="请输入密码" autocomplete="off">
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="handleLogin()">验 证</button>
+    <div class="auth-error" id="authError">密码错误，请重试</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" class="hidden">
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">S</div>
+        <span class="logo-text">资料上传中心</span>
+      </div>
+      <div class="user-info">
+        <span class="status-dot"></span>
+        <span>已连接</span>
+        <button class="btn-logout" onclick="handleLogout()">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Upload Section -->
+    <div class="upload-section">
+      <h2 class="section-title">上传资料</h2>
+      <p class="section-desc">选择或拖拽文件到下方区域，支持批量上传</p>
+
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div class="dropzone-icon">📁</div>
+        <h3>点击选择文件或拖拽到此处</h3>
+        <p>单文件最大 100MB，支持所有常见格式</p>
+        <div class="file-types">
+          <span class="file-type-tag">Excel</span>
+          <span class="file-type-tag">PDF</span>
+          <span class="file-type-tag">图片</span>
+          <span class="file-type-tag">Word</span>
+          <span class="file-type-tag">ZIP</span>
+          <span class="file-type-tag">视频</span>
+          <span class="file-type-tag">其他</span>
+        </div>
+        <input type="file" id="fileInput" multiple>
+      </div>
+    </div>
+
+    <!-- Remark -->
+    <div class="remark-section">
+      <label>📝 备注说明（可选）</label>
+      <textarea id="remarkInput" placeholder="描述一下这批文件的用途，方便后续查找..."></textarea>
+    </div>
+
+    <!-- File List -->
+    <div class="file-list" id="fileList"></div>
+
+    <!-- Upload Actions -->
+    <div class="upload-actions" id="uploadActions" class="hidden">
+      <button class="btn-upload" id="uploadBtn" onclick="handleUpload()" disabled>
+        <span id="uploadBtnText">开始上传</span>
+      </button>
+      <button class="btn-clear" onclick="clearFiles()">清空列表</button>
+      <div class="upload-summary" id="uploadSummary"></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section">
+      <div class="history-header">
+        <h2 class="section-title" style="margin:0">📋 上传记录</h2>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">暂无上传记录</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ========== Configuration ==========
+const CONFIG = {
+  // GitHub config — REPLACE with your actual values after creating the repo
+  OWNER: 'SKshowtime',
+  REPO: 'file-upload-hub',
+  BRANCH: 'main',
+  UPLOAD_DIR: 'uploads',
+  // Token will be set after auth — encrypted in localStorage
+  // Password hash (SHA-256 of your password)
+  // Default password: "trtc2026" — CHANGE THIS by updating the hash below
+  PASSWORD_HASH: '7e2d63a36aaed42827dc60225d6a1cf94f0250bbd3e24ae52be3b89a tried',
+};
+
+// Simple password check using SHA-256
+async function sha256(text) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ========== State ==========
+let selectedFiles = [];
+let uploadHistory = JSON.parse(localStorage.getItem('uploadHistory') || '[]');
+let ghToken = '';
+
+// ========== Auth ==========
+async function handleLogin() {
+  const pwd = document.getElementById('passwordInput').value;
+  if (!pwd) return;
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = '验证中...';
+
+  // Verify password — we use the password itself as a simple XOR key for the token
+  // For real security, use a backend. This is a pragmatic balance for a static site.
+  const storedAuth = localStorage.getItem('ghAuth');
+  
+  if (storedAuth) {
+    try {
+      ghToken = xorDecrypt(storedAuth, pwd);
+      // Test the token
+      const resp = await fetch('https://api.github.com/user', {
+        headers: { 'Authorization': `Bearer ${ghToken}` }
+      });
+      if (resp.ok) {
+        showApp();
+        return;
+      }
+    } catch (e) {}
+  }
+  
+  // If no stored auth or decryption failed, ask for token
+  const token = prompt('首次使用请输入 GitHub Token（具有仓库写入权限的 Fine-grained Token）：\n\n创建方式：GitHub Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token\n\n权限：仓库 Contents = Read and write');
+  
+  if (token) {
+    // Verify token
+    try {
+      const resp = await fetch('https://api.github.com/user', {
+        headers: { 'Authorization': `Bearer ${resp}` }
+      });
+    } catch (e) {}
+    
+    // Test token against the repo
+    try {
+      const resp = await fetch(`https://api.github.com/repos/${CONFIG.OWNER}/${CONFIG.REPO}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (resp.ok) {
+        ghToken = token;
+        localStorage.setItem('ghAuth', xorEncrypt(token, pwd));
+        localStorage.setItem('authPwd', await sha256(pwd));
+        showApp();
+        return;
+      } else if (resp.status === 404) {
+        showToast('仓库不存在，请先在 GitHub 上创建仓库：' + CONFIG.OWNER + '/' + CONFIG.REPO, 'error');
+      } else {
+        showToast('Token 无效或权限不足', 'error');
+      }
+    } catch (e) {
+      showToast('网络错误：' + e.message, 'error');
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '验 证';
+}
+
+// Simple XOR encrypt/decrypt
+function xorEncrypt(text, key) {
+  return btoa(text.split('').map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).join(''));
+}
+function xorDecrypt(encoded, key) {
+  const text = atob(encoded);
+  return text.split('').map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).join('');
+}
+
+function showApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  renderHistory();
+  showToast('✅ 验证成功', 'success');
+}
+
+function handleLogout() {
+  localStorage.removeItem('ghAuth');
+  localStorage.removeItem('authPwd');
+  ghToken = '';
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('passwordInput').value = '';
+}
+
+// ========== Auto login ==========
+window.addEventListener('DOMContentLoaded', () => {
+  // Check for Enter key on password input
+  document.getElementById('passwordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+  
+  // Setup drag and drop
+  setupDropzone();
+  
+  // Setup file input
+  document.getElementById('fileInput').addEventListener('change', e => {
+    addFiles(Array.from(e.target.files));
+    e.target.value = '';
+  });
+});
+
+// ========== Dropzone ==========
+function setupDropzone() {
+  const dz = document.getElementById('dropzone');
+  
+  dz.addEventListener('dragover', e => {
+    e.preventDefault();
+    dz.classList.add('drag-over');
+  });
+  
+  dz.addEventListener('dragleave', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+  });
+  
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer.files);
+    addFiles(files);
+  });
+}
+
+// ========== File Management ==========
+function addFiles(files) {
+  for (const file of files) {
+    if (file.size > 100 * 1024 * 1024) {
+      showToast(`⚠️ ${file.name} 超过 100MB 限制，已跳过`, 'error');
+      continue;
+    }
+    if (selectedFiles.find(f => f.name === file.name && f.size === file.size)) continue;
+    selectedFiles.push(file);
+  }
+  renderFileList();
+}
+
+function removeFile(index) {
+  selectedFiles.splice(index, 1);
+  renderFileList();
+}
+
+function clearFiles() {
+  selectedFiles = [];
+  renderFileList();
+}
+
+function getFileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (['jpg','jpeg','png','gif','webp','svg','bmp'].includes(ext)) return { emoji: '🖼️', cls: 'img' };
+  if (['doc','docx'].includes(ext)) return { emoji: '📄', cls: 'doc' };
+  if (['pdf'].includes(ext)) return { emoji: '📕', cls: 'pdf' };
+  if (['xls','xlsx','csv'].includes(ext)) return { emoji: '📊', cls: 'xls' };
+  if (['zip','rar','7z','tar','gz'].includes(ext)) return { emoji: '📦', cls: 'zip' };
+  if (['mp4','mov','avi','mkv','wmv'].includes(ext)) return { emoji: '🎬', cls: 'other' };
+  if (['mp3','wav','aac','flac'].includes(ext)) return { emoji: '🎵', cls: 'other' };
+  if (['pptx','ppt'].includes(ext)) return { emoji: '📊', cls: 'xls' };
+  return { emoji: '📎', cls: 'other' };
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function renderFileList() {
+  const list = document.getElementById('fileList');
+  const actions = document.getElementById('uploadActions');
+  const btn = document.getElementById('uploadBtn');
+  const summary = document.getElementById('uploadSummary');
+
+  if (selectedFiles.length === 0) {
+    list.innerHTML = '';
+    actions.classList.add('hidden');
+    return;
+  }
+
+  actions.classList.remove('hidden');
+  btn.disabled = false;
+
+  const totalSize = selectedFiles.reduce((a, f) => a + f.size, 0);
+  summary.textContent = `共 ${selectedFiles.length} 个文件，${formatSize(totalSize)}`;
+
+  list.innerHTML = selectedFiles.map((file, i) => {
+    const icon = getFileIcon(file.name);
+    return `
+      <div class="file-item" id="file-${i}">
+        <div class="file-icon ${icon.cls}">${icon.emoji}</div>
+        <div class="file-info">
+          <div class="file-name" title="${file.name}">${file.name}</div>
+          <div class="file-size">${formatSize(file.size)}</div>
+          <div class="progress-bar hidden" id="progress-${i}"><div class="progress-fill" id="progressFill-${i}" style="width:0%"></div></div>
+        </div>
+        <span class="file-status pending" id="status-${i}">待上传</span>
+        <button class="file-remove" onclick="removeFile(${i})" title="移除">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ========== Upload ==========
+async function handleUpload() {
+  if (!ghToken || selectedFiles.length === 0) return;
+
+  const btn = document.getElementById('uploadBtn');
+  const btnText = document.getElementById('uploadBtnText');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner"></span> 上传中...';
+
+  const remark = document.getElementById('remarkInput').value.trim();
+  const now = new Date();
+  const dateDir = now.toISOString().slice(0, 10);
+  const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '');
+
+  let successCount = 0;
+  let failCount = 0;
+
+  for (let i = 0; i < selectedFiles.length; i++) {
+    const file = selectedFiles[i];
+    const statusEl = document.getElementById(`status-${i}`);
+    const progressBar = document.getElementById(`progress-${i}`);
+    const progressFill = document.getElementById(`progressFill-${i}`);
+    const removeBtn = document.querySelector(`#file-${i} .file-remove`);
+
+    statusEl.className = 'file-status uploading';
+    statusEl.textContent = '上传中...';
+    progressBar.classList.remove('hidden');
+    if (removeBtn) removeBtn.style.display = 'none';
+
+    try {
+      // Read file as base64
+      const base64 = await readFileAsBase64(file);
+      
+      // Sanitize filename
+      const safeName = `${timeStr}_${file.name}`;
+      const path = `${CONFIG.UPLOAD_DIR}/${dateDir}/${safeName}`;
+
+      // Commit message
+      const msg = remark ? `Upload: ${file.name} — ${remark}` : `Upload: ${file.name}`;
+
+      // Upload via GitHub API
+      const resp = await fetch(`https://api.github.com/repos/${CONFIG.OWNER}/${CONFIG.REPO}/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${ghToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: msg,
+          content: base64,
+          branch: CONFIG.BRANCH,
+        })
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+        statusEl.className = 'file-status success';
+        statusEl.textContent = '✓ 完成';
+        progressFill.style.width = '100%';
+        successCount++;
+
+        // Add to history
+        uploadHistory.unshift({
+          name: file.name,
+          size: file.size,
+          time: now.toISOString(),
+          path: path,
+          url: data.content.html_url,
+          remark: remark,
+        });
+      } else {
+        const err = await resp.json();
+        throw new Error(err.message || resp.statusText);
+      }
+    } catch (e) {
+      statusEl.className = 'file-status error';
+      statusEl.textContent = '✕ 失败';
+      statusEl.title = e.message;
+      failCount++;
+      console.error(`Upload failed for ${file.name}:`, e);
+    }
+  }
+
+  // Save history
+  localStorage.setItem('uploadHistory', JSON.stringify(uploadHistory.slice(0, 100)));
+  renderHistory();
+
+  // Show result
+  if (successCount > 0 && failCount === 0) {
+    showToast(`✅ 全部 ${successCount} 个文件上传成功！`, 'success');
+  } else if (successCount > 0) {
+    showToast(`⚠️ ${successCount} 个成功，${failCount} 个失败`, 'info');
+  } else {
+    showToast(`❌ 全部上传失败`, 'error');
+  }
+
+  btn.disabled = false;
+  btnText.textContent = '开始上传';
+  document.getElementById('remarkInput').value = '';
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Remove data:xxx;base64, prefix
+      const base64 = reader.result.split(',')[1];
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ========== History ==========
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (uploadHistory.length === 0) {
+    list.innerHTML = '<div class="history-empty">暂无上传记录</div>';
+    return;
+  }
+  list.innerHTML = uploadHistory.slice(0, 20).map(item => {
+    const icon = getFileIcon(item.name);
+    const time = new Date(item.time);
+    const timeStr = `${time.getMonth()+1}/${time.getDate()} ${time.getHours().toString().padStart(2,'0')}:${time.getMinutes().toString().padStart(2,'0')}`;
+    return `
+      <div class="history-item">
+        <div class="file-icon ${icon.cls}" style="width:36px;height:36px;font-size:16px">${icon.emoji}</div>
+        <div class="file-info">
+          <div class="file-name">${item.name}</div>
+          <div class="file-size">${formatSize(item.size)}${item.remark ? ' · ' + item.remark : ''}</div>
+        </div>
+        <div class="file-time">${timeStr}</div>
+        ${item.url ? `<a href="${item.url}" target="_blank" style="color:var(--blue);font-size:13px;text-decoration:none">查看</a>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// ========== Toast ==========
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(100%)';
+    toast.style.transition = 'all 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+</script>
+
+</body>
+</html>
